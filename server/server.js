@@ -67,11 +67,15 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
+export const startServer = async () => {
   await connectDB();
   app.listen(PORT, () => {
     console.log(`🚀 LinkedOut Server running on http://localhost:${PORT}`);
   });
 };
 
-startServer();
+if (process.env.NODE_ENV !== 'test') {
+  startServer();
+}
+
+export default app;

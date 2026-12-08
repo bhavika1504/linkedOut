@@ -33,6 +33,14 @@ export const mockUsers = [
     role: 'student',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&q=80',
     createdAt: new Date()
+  },
+  {
+    _id: 'user_demo_admin_01',
+    name: 'Platform Admin',
+    email: 'admin@linkedout.dev',
+    role: 'admin',
+    avatar: '',
+    createdAt: new Date()
   }
 ];
 
@@ -74,15 +82,15 @@ export const mockCareerTwins = [
       }
     ],
     skills: [
-      { _id: 'sk_01', name: 'JavaScript', category: 'Languages', proficiency: 'Expert', verified: true, verifiedScore: 92 },
+      { _id: 'sk_01', name: 'JavaScript', category: 'Languages', proficiency: 'Expert', verified: true, verifiedScore: 100 },
       { _id: 'sk_02', name: 'TypeScript', category: 'Languages', proficiency: 'Advanced', verified: false, verifiedScore: 0 },
-      { _id: 'sk_03', name: 'React', category: 'Frameworks', proficiency: 'Expert', verified: true, verifiedScore: 95 },
-      { _id: 'sk_04', name: 'Node.js', category: 'Frameworks', proficiency: 'Advanced', verified: true, verifiedScore: 88 },
+      { _id: 'sk_03', name: 'React', category: 'Frameworks', proficiency: 'Expert', verified: true, verifiedScore: 100 },
+      { _id: 'sk_04', name: 'Node.js', category: 'Frameworks', proficiency: 'Advanced', verified: true, verifiedScore: 80 },
       { _id: 'sk_05', name: 'Express', category: 'Frameworks', proficiency: 'Advanced', verified: false, verifiedScore: 0 },
-      { _id: 'sk_06', name: 'MongoDB', category: 'Databases', proficiency: 'Advanced', verified: true, verifiedScore: 85 },
+      { _id: 'sk_06', name: 'MongoDB', category: 'Databases', proficiency: 'Advanced', verified: false, verifiedScore: 0 },
       { _id: 'sk_07', name: 'PostgreSQL', category: 'Databases', proficiency: 'Intermediate', verified: false, verifiedScore: 0 },
       { _id: 'sk_08', name: 'Docker', category: 'Tools', proficiency: 'Intermediate', verified: false, verifiedScore: 0 },
-      { _id: 'sk_09', name: 'Git & GitHub', category: 'Tools', proficiency: 'Expert', verified: true, verifiedScore: 90 },
+      { _id: 'sk_09', name: 'Git & GitHub', category: 'Tools', proficiency: 'Expert', verified: false, verifiedScore: 0 },
       { _id: 'sk_10', name: 'Tailwind CSS', category: 'Frameworks', proficiency: 'Expert', verified: false, verifiedScore: 0 },
       { _id: 'sk_11', name: 'REST APIs', category: 'Tools', proficiency: 'Expert', verified: false, verifiedScore: 0 }
     ],
@@ -157,7 +165,16 @@ export const mockCareerTwins = [
       expectedSalary: '₹12,00,000 - ₹18,00,000 / yr',
       noticePeriod: 'Immediate (Internship / Fresher)'
     },
-    profileCompletion: 95
+    resumeSettings: {
+      preferredTemplate: 'modern',
+      customSummary:
+        'Enthusiastic full-stack developer passionate about building scalable, high-performance web applications using React, Node.js, and Cloud native technologies. Winner of Smart India Hackathon 2025.',
+      achievements: [
+        'Winner — Smart India Hackathon 2025',
+        'Top 5% on LinkedOut Skill Verification Leaderboard'
+      ]
+    },
+    profileCompletion: 100
   },
   {
     _id: 'ct_demo_02',
@@ -186,8 +203,8 @@ export const mockCareerTwins = [
       }
     ],
     skills: [
-      { _id: 'sk_21', name: 'React', category: 'Frameworks', proficiency: 'Expert', verified: true, verifiedScore: 90 },
-      { _id: 'sk_22', name: 'JavaScript', category: 'Languages', proficiency: 'Advanced', verified: true, verifiedScore: 85 },
+      { _id: 'sk_21', name: 'React', category: 'Frameworks', proficiency: 'Expert', verified: true, verifiedScore: 100 },
+      { _id: 'sk_22', name: 'JavaScript', category: 'Languages', proficiency: 'Advanced', verified: true, verifiedScore: 80 },
       { _id: 'sk_23', name: 'TypeScript', category: 'Languages', proficiency: 'Advanced', verified: false, verifiedScore: 0 },
       { _id: 'sk_24', name: 'Tailwind CSS', category: 'Frameworks', proficiency: 'Expert', verified: false, verifiedScore: 0 }
     ],
@@ -242,8 +259,8 @@ export const mockCareerTwins = [
       }
     ],
     skills: [
-      { _id: 'sk_31', name: 'Node.js', category: 'Frameworks', proficiency: 'Advanced', verified: true, verifiedScore: 84 },
-      { _id: 'sk_32', name: 'Python', category: 'Languages', proficiency: 'Advanced', verified: true, verifiedScore: 92 },
+      { _id: 'sk_31', name: 'Node.js', category: 'Frameworks', proficiency: 'Advanced', verified: true, verifiedScore: 80 },
+      { _id: 'sk_32', name: 'Python', category: 'Languages', proficiency: 'Advanced', verified: true, verifiedScore: 100 },
       { _id: 'sk_33', name: 'MongoDB', category: 'Databases', proficiency: 'Intermediate', verified: false, verifiedScore: 0 },
       { _id: 'sk_34', name: 'SQL', category: 'Databases', proficiency: 'Advanced', verified: false, verifiedScore: 0 }
     ],
@@ -785,7 +802,7 @@ export const mockAssessmentResults = [
     percentage: 100,
     passed: true,
     durationSeconds: 115,
-    pointsEarned: 100,
+    pointsEarned: 120,
     takenAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000)
   },
   {
@@ -798,8 +815,21 @@ export const mockAssessmentResults = [
     percentage: 100,
     passed: true,
     durationSeconds: 132,
-    pointsEarned: 100,
+    pointsEarned: 110,
     takenAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  },
+  {
+    _id: 'res_02b',
+    userId: 'user_demo_student_01',
+    assessmentId: 'assess_node_01',
+    skillTag: 'Node.js',
+    score: 4,
+    totalQuestions: 5,
+    percentage: 80,
+    passed: true,
+    durationSeconds: 150,
+    pointsEarned: 88,
+    takenAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
   },
   {
     _id: 'res_03',
@@ -811,7 +841,7 @@ export const mockAssessmentResults = [
     percentage: 100,
     passed: true,
     durationSeconds: 145,
-    pointsEarned: 95,
+    pointsEarned: 110,
     takenAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
   },
   {
@@ -824,7 +854,7 @@ export const mockAssessmentResults = [
     percentage: 80,
     passed: true,
     durationSeconds: 160,
-    pointsEarned: 85,
+    pointsEarned: 88,
     takenAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)
   },
   {
@@ -837,7 +867,7 @@ export const mockAssessmentResults = [
     percentage: 100,
     passed: true,
     durationSeconds: 98,
-    pointsEarned: 100,
+    pointsEarned: 110,
     takenAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000)
   },
   {
@@ -850,7 +880,7 @@ export const mockAssessmentResults = [
     percentage: 80,
     passed: true,
     durationSeconds: 175,
-    pointsEarned: 84,
+    pointsEarned: 88,
     takenAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
   }
 ];

@@ -86,6 +86,15 @@ const careerTwinSchema = new mongoose.Schema(
       expectedSalary: { type: String, default: '' },
       noticePeriod: { type: String, default: 'Immediate' }
     },
+    resumeSettings: {
+      preferredTemplate: {
+        type: String,
+        enum: ['modern', 'professional', 'creative'],
+        default: 'modern'
+      },
+      customSummary: { type: String, default: '' },
+      achievements: [{ type: String }]
+    },
     profileCompletion: {
       type: Number,
       default: 20

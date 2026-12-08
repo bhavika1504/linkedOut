@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Users, Power, Edit3, Eye, X, Briefcase } from 'lucide-react';
+import { Plus, Users, Power, Edit3, Eye, X, Briefcase, Clock, FileText } from 'lucide-react';
 import { api } from '../services/api';
 import CareerTwinModal from '../components/CareerTwinModal';
+import {
+  formatConsistentDateTime,
+  localInputToISOString,
+  toLocalDateTimeInput
+} from '../utils/dateTime';
 
 const LIFECYCLE_STAGES = [
   'Applied',
@@ -25,7 +30,10 @@ const EMPTY_JOB = {
   preferredSkills: 'TypeScript, MongoDB',
   description: '',
   responsibilities: '',
-  minCgpa: 6.5
+  minCgpa: 6.5,
+  allowedBranches: 'CSE, IT, ECE, Any Graduate',
+  graduationYears: '2025, 2026, 2027',
+  deadline: ''
 };
 
 export default function RecruiterDashboardPage({ notify }) {
@@ -45,8 +53,9 @@ export default function RecruiterDashboardPage({ notify }) {
       const res = await api.getMyPostedJobs();
       const list = res.data || [];
       setJobs(list);
-      if (list.length > 0 && !selectedJob) {
-        selectJobForApplicants(list[0]);
+      if (list.length > 0) {
+        const current = selectedJob ? list.find((j) => j._id === selectedJob._id) || list[0] : list[0];
+        selectJobForApplicants(current);
       }
     } catch (err) {
       notify(err.message, 'error');
@@ -70,7 +79,7 @@ export default function RecruiterDashboardPage({ notify }) {
         drafts[a._id] = {
           status: a.status,
           notes: a.notes || '',
-          interviewDate: a.interviewDate ? new Date(a.interviewDate).toISOString().slice(0, 16) : ''
+          interviewDate: toLocalDateTimeInput(a.interviewDate)
         };
       }
       setStatusDrafts(drafts);
@@ -83,7 +92,14 @@ export default function RecruiterDashboardPage({ notify }) {
     e.preventDefault();
     try {
       const payload = {
-        ...jobForm,
+        title: jobForm.title,
+        company: jobForm.company,
+        location: jobForm.location,
+        type: jobForm.type,
+        employmentType: jobForm.employmentType,
+        salaryRange: jobForm.salaryRange,
+        experienceLevel: jobForm.experienceLevel,
+        category: jobForm.category,
         requiredSkills: jobForm.requiredSkills
           .split(',')
           .map((s) => s.trim())
@@ -92,14 +108,22 @@ export default function RecruiterDashboardPage({ notify }) {
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
+        description: jobForm.description,
         responsibilities: jobForm.responsibilities
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
+        deadline: jobForm.deadline || null,
         eligibilityCriteria: {
           minCgpa: Number(jobForm.minCgpa) || 6.0,
-          allowedBranches: ['CSE', 'IT', 'ECE', 'Any Graduate'],
-          graduationYears: ['2025', '2026', '2027']
+          allowedBranches: jobForm.allowedBranches
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          graduationYears: jobForm.graduationYears
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
         }
       };
 
@@ -134,7 +158,10 @@ export default function RecruiterDashboardPage({ notify }) {
       preferredSkills: (job.preferredSkills || []).join(', '),
       description: job.description || '',
       responsibilities: (job.responsibilities || []).join('\n'),
-      minCgpa: job.eligibilityCriteria?.minCgpa || 6.5
+      minCgpa: job.eligibilityCriteria?.minCgpa ?? 6.5,
+      allowedBranches: (job.eligibilityCriteria?.allowedBranches || ['Any Graduate']).join(', '),
+      graduationYears: (job.eligibilityCriteria?.graduationYears || ['2025', '2026', '2027']).join(', '),
+      deadline: job.deadline ? new Date(job.deadline).toISOString().slice(0, 10) : ''
     });
     setShowJobForm(true);
   };
@@ -153,7 +180,11 @@ export default function RecruiterDashboardPage({ notify }) {
     const draft = statusDrafts[appId];
     if (!draft) return;
     try {
-      const res = await api.updateApplicationStatus(appId, draft);
+      const res = await api.updateApplicationStatus(appId, {
+        status: draft.status,
+        notes: draft.notes,
+        interviewDate: draft.interviewDate ? localInputToISOString(draft.interviewDate) : null
+      });
       notify(res.message, 'success');
       if (selectedJob) selectJobForApplicants(selectedJob);
     } catch (err) {
@@ -169,9 +200,9 @@ export default function RecruiterDashboardPage({ notify }) {
       <div className="container">
         <div className="flex-between" style={{ marginBottom: '1.5rem' }}>
           <div>
-            <h1 style={{ fontSize: '1.65rem', fontWeight: 800 }}>Recruiter Hub</h1>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
-              Publish jobs, inspect Career Twins, and advance top-matched applicants through the lifecycle.
+            <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Recruiter Hub</h1>
+            <p className="muted" style={{ fontSize: '0.88rem' }}>
+              Specify eligibility requirements, review attached resumes, and manage interview schedules consistently.
             </p>
           </div>
           <button
@@ -189,15 +220,15 @@ export default function RecruiterDashboardPage({ notify }) {
         <div className="grid-3" style={{ marginBottom: '1.5rem' }}>
           <div className="card">
             <div className="muted" style={{ fontSize: '0.8rem' }}>Total Posted Jobs</div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 800 }}>{jobs.length}</div>
+            <div style={{ fontSize: '1.55rem', fontWeight: 800 }}>{jobs.length}</div>
           </div>
           <div className="card">
             <div className="muted" style={{ fontSize: '0.8rem' }}>Active Listings</div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--emerald)' }}>{activeJobsCount}</div>
+            <div style={{ fontSize: '1.55rem', fontWeight: 800, color: 'var(--emerald)' }}>{activeJobsCount}</div>
           </div>
           <div className="card">
             <div className="muted" style={{ fontSize: '0.8rem' }}>Total Applicant Pool</div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--primary)' }}>{totalApplicants}</div>
+            <div style={{ fontSize: '1.55rem', fontWeight: 800, color: 'var(--primary)' }}>{totalApplicants}</div>
           </div>
         </div>
 
@@ -207,7 +238,7 @@ export default function RecruiterDashboardPage({ notify }) {
           <div className="grid-2" style={{ alignItems: 'start' }}>
             {/* Posted Jobs List */}
             <div className="card">
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.9rem' }}>
+              <h2 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: '0.9rem' }}>
                 <Briefcase size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
                 Your Job Listings
               </h2>
@@ -222,18 +253,22 @@ export default function RecruiterDashboardPage({ notify }) {
                         padding: '0.9rem',
                         cursor: 'pointer',
                         borderColor: isSelected ? 'var(--primary)' : 'var(--border)',
-                        background: isSelected ? 'var(--primary-soft)' : '#fff'
+                        background: isSelected ? 'var(--primary-soft)' : '#ffffff'
                       }}
                       onClick={() => selectJobForApplicants(job)}
                     >
                       <div className="flex-between" style={{ marginBottom: '0.35rem' }}>
-                        <strong style={{ fontSize: '0.96rem' }}>{job.title}</strong>
+                        <strong style={{ fontSize: '0.95rem' }}>{job.title}</strong>
                         <span className={`badge ${job.isActive !== false ? 'badge-emerald' : 'badge-rose'}`}>
                           {job.isActive !== false ? 'Active' : 'Withdrawn'}
                         </span>
                       </div>
-                      <p className="muted" style={{ fontSize: '0.8rem', marginBottom: '0.6rem' }}>
-                        {job.company} · {job.location} · {job.applicantsCount || 0} applicants
+                      <p className="muted" style={{ fontSize: '0.8rem', marginBottom: '0.35rem' }}>
+                        {job.company} · {job.location} · {job.experienceLevel} · {job.applicantsCount || 0} applicants
+                      </p>
+                      <p className="muted" style={{ fontSize: '0.76rem', marginBottom: '0.6rem' }}>
+                        Eligibility: CGPA ≥ {job.eligibilityCriteria?.minCgpa ?? 6.0} ·{' '}
+                        {(job.eligibilityCriteria?.allowedBranches || []).join(', ')}
                       </p>
                       <div className="flex-row" onClick={(e) => e.stopPropagation()}>
                         <button className="btn btn-secondary btn-sm" onClick={() => handleEditClick(job)}>
@@ -252,7 +287,7 @@ export default function RecruiterDashboardPage({ notify }) {
             {/* Applicant Pipeline */}
             <div className="card">
               <div className="flex-between" style={{ marginBottom: '0.9rem' }}>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+                <h2 style={{ fontSize: '1.08rem', fontWeight: 700 }}>
                   <Users size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
                   Applicants {selectedJob ? `for ${selectedJob.title}` : ''}
                 </h2>
@@ -260,7 +295,7 @@ export default function RecruiterDashboardPage({ notify }) {
               </div>
 
               {applicants.length === 0 ? (
-                <p className="muted" style={{ fontSize: '0.88rem' }}>
+                <p className="muted" style={{ fontSize: '0.86rem' }}>
                   No tracked applications yet for this listing.
                 </p>
               ) : (
@@ -269,7 +304,7 @@ export default function RecruiterDashboardPage({ notify }) {
                     const draft = statusDrafts[app._id] || { status: app.status, notes: '', interviewDate: '' };
                     return (
                       <div key={app._id} className="card" style={{ padding: '0.9rem' }}>
-                        <div className="flex-between" style={{ marginBottom: '0.5rem' }}>
+                        <div className="flex-between" style={{ marginBottom: '0.45rem' }}>
                           <div>
                             <strong>{app.applicant?.name || 'Candidate'}</strong>
                             <div className="muted" style={{ fontSize: '0.78rem' }}>
@@ -277,7 +312,9 @@ export default function RecruiterDashboardPage({ notify }) {
                             </div>
                           </div>
                           <div className="flex-row">
-                            <span className="badge badge-emerald">{app.matchScore}% Match</span>
+                            <span className="badge badge-emerald" title={app.matchBreakdown?.summary}>
+                              {app.matchScore}% Match
+                            </span>
                             {app.careerTwin && (
                               <button
                                 className="btn btn-secondary btn-sm"
@@ -291,7 +328,20 @@ export default function RecruiterDashboardPage({ notify }) {
                           </div>
                         </div>
 
-                        <div className="grid-2" style={{ gap: '0.5rem', marginTop: '0.5rem' }}>
+                        <div className="flex-row" style={{ marginBottom: '0.5rem', fontSize: '0.78rem' }}>
+                          {app.resumeSnapshot?.title && (
+                            <span className="badge badge-slate">
+                              <FileText size={11} /> {app.resumeSnapshot.title}
+                            </span>
+                          )}
+                          {app.interviewDate && (
+                            <span className="badge badge-amber">
+                              <Clock size={11} /> {formatConsistentDateTime(app.interviewDate)}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid-2" style={{ gap: '0.5rem', marginTop: '0.4rem' }}>
                           <select
                             className="select"
                             value={draft.status}
@@ -347,10 +397,10 @@ export default function RecruiterDashboardPage({ notify }) {
         )}
       </div>
 
-      {/* Post/Edit Job Modal */}
+      {/* Post/Edit Job Modal with Complete Recruiter Requirements */}
       {showJobForm && (
         <div className="modal-backdrop" onClick={() => setShowJobForm(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-panel" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()}>
             <div className="flex-between" style={{ marginBottom: '1rem' }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>
                 {editingJobId ? 'Edit Job Listing' : 'Post a New Job'}
@@ -363,7 +413,7 @@ export default function RecruiterDashboardPage({ notify }) {
             <form onSubmit={handleSaveJob}>
               <div className="grid-2">
                 <div className="form-group">
-                  <label className="form-label">Job Title</label>
+                  <label className="form-label">Job Title *</label>
                   <input
                     className="input"
                     required
@@ -373,7 +423,7 @@ export default function RecruiterDashboardPage({ notify }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Company</label>
+                  <label className="form-label">Company *</label>
                   <input
                     className="input"
                     required
@@ -382,7 +432,7 @@ export default function RecruiterDashboardPage({ notify }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Location</label>
+                  <label className="form-label">Location *</label>
                   <input
                     className="input"
                     required
@@ -399,7 +449,7 @@ export default function RecruiterDashboardPage({ notify }) {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Work Type</label>
+                  <label className="form-label">Work Arrangement</label>
                   <select
                     className="select"
                     value={jobForm.type}
@@ -424,7 +474,35 @@ export default function RecruiterDashboardPage({ notify }) {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Required Skills (comma separated)</label>
+                  <label className="form-label">Domain Category</label>
+                  <select
+                    className="select"
+                    value={jobForm.category}
+                    onChange={(e) => setJobForm({ ...jobForm, category: e.target.value })}
+                  >
+                    <option>Frontend Development</option>
+                    <option>Full Stack Engineering</option>
+                    <option>Backend &amp; APIs</option>
+                    <option>Data &amp; Analytics</option>
+                    <option>Cloud &amp; DevOps</option>
+                    <option>Mobile &amp; Systems</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Experience Level</label>
+                  <select
+                    className="select"
+                    value={jobForm.experienceLevel}
+                    onChange={(e) => setJobForm({ ...jobForm, experienceLevel: e.target.value })}
+                  >
+                    <option>Fresher / Entry</option>
+                    <option>1-3 Years</option>
+                    <option>3-5 Years</option>
+                    <option>Senior (5+ Years)</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Required Skills * (comma separated)</label>
                   <input
                     className="input"
                     required
@@ -433,19 +511,56 @@ export default function RecruiterDashboardPage({ notify }) {
                   />
                 </div>
                 <div className="form-group">
+                  <label className="form-label">Preferred Skills (comma separated)</label>
+                  <input
+                    className="input"
+                    value={jobForm.preferredSkills}
+                    onChange={(e) => setJobForm({ ...jobForm, preferredSkills: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
                   <label className="form-label">Minimum CGPA</label>
                   <input
                     className="input"
                     type="number"
                     step="0.1"
+                    min="0"
+                    max="10"
                     value={jobForm.minCgpa}
                     onChange={(e) => setJobForm({ ...jobForm, minCgpa: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Application Deadline</label>
+                  <input
+                    className="input"
+                    type="date"
+                    value={jobForm.deadline}
+                    onChange={(e) => setJobForm({ ...jobForm, deadline: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Eligible Branches (comma separated)</label>
+                  <input
+                    className="input"
+                    value={jobForm.allowedBranches}
+                    onChange={(e) => setJobForm({ ...jobForm, allowedBranches: e.target.value })}
+                    placeholder="CSE, IT, ECE, Any Graduate"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Graduation Batches (comma separated)</label>
+                  <input
+                    className="input"
+                    value={jobForm.graduationYears}
+                    onChange={(e) => setJobForm({ ...jobForm, graduationYears: e.target.value })}
+                    placeholder="2025, 2026, 2027"
                   />
                 </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Description</label>
+                <label className="form-label">Description *</label>
                 <textarea
                   className="textarea"
                   rows={3}

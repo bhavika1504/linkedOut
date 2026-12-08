@@ -57,6 +57,7 @@ const seed = async () => {
           experience: ct.experience.map(({ _id, ...rest }) => rest),
           certifications: ct.certifications.map(({ _id, ...rest }) => rest),
           preferences: ct.preferences,
+          resumeSettings: ct.resumeSettings,
           profileCompletion: ct.profileCompletion
         });
       }
@@ -84,6 +85,7 @@ const seed = async () => {
           matchScore: app.matchScore,
           notes: app.notes,
           interviewDate: app.interviewDate,
+          resumeSnapshot: app.resumeSnapshot,
           appliedDate: app.appliedDate,
           timeline: app.timeline
         });

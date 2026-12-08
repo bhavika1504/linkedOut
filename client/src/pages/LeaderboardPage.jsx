@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Trophy, Zap, CheckCircle2, Clock, Award } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatConsistentDate } from '../utils/dateTime';
 
 export default function LeaderboardPage({ notify }) {
   const { user } = useAuth();
@@ -155,7 +156,7 @@ export default function LeaderboardPage({ notify }) {
                             <Clock size={13} /> {item.durationSeconds ? `${item.durationSeconds}s` : 'N/A'}
                           </span>
                         </td>
-                        <td className="muted">{new Date(item.takenAt).toLocaleDateString()}</td>
+                        <td className="muted">{formatConsistentDate(item.takenAt)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -28,6 +28,16 @@ const applicationSchema = new mongoose.Schema(
     interviewDate: {
       type: Date
     },
+    resumeSnapshot: {
+      template: { type: String, default: 'modern' },
+      title: { type: String, default: 'LinkedOut ATS Resume' },
+      fullName: { type: String, default: '' },
+      headline: { type: String, default: '' },
+      summary: { type: String, default: '' },
+      achievements: [{ type: String }],
+      verifiedSkillsCount: { type: Number, default: 0 },
+      attachedAt: { type: Date, default: Date.now }
+    },
     timeline: [
       {
         status: { type: String },

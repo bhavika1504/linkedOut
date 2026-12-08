@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Sparkles, Award, FileText, Briefcase, ArrowRight, Layers, MapPin } from 'lucide-react';
+import { Search, Award, FileText, Briefcase, ArrowRight, Layers, MapPin } from 'lucide-react';
 import { api } from '../services/api';
 
 export default function HomePage({ navigate, onSearchJobs }) {
@@ -20,26 +20,18 @@ export default function HomePage({ navigate, onSearchJobs }) {
 
   return (
     <div>
-      {/* Hero Section inspired by CareerHub */}
+      {/* Minimal Editorial Hero */}
       <section className="hero">
         <div className="container hero-inner">
-          <span
-            className="badge"
-            style={{
-              background: 'rgba(255,255,255,0.16)',
-              color: '#fff',
-              marginBottom: '1rem',
-              fontSize: '0.8rem'
-            }}
-          >
-            <Sparkles size={13} /> Career Twin · Smart Job Matching · Verified Skill Badges
+          <span className="badge badge-indigo" style={{ marginBottom: '0.9rem' }}>
+            Career Twin · Smart Job Matching · Verified Skill Badges
           </span>
           <h1>
             Build Your <span className="hero-highlight">Career Twin</span> &amp; Land Verified Opportunities
           </h1>
           <p>
-            Create a living professional profile, generate ATS-ready resumes in 3 templates, pass timed skill
-            assessments to rank on the global leaderboard, and match directly with hiring recruiters.
+            Maintain one living profile, generate ATS-ready resumes in three templates, verify your skills through
+            timed quizzes, and apply with transparent job match scores.
           </p>
 
           <form className="hero-search" onSubmit={handleHeroSubmit}>
@@ -50,7 +42,7 @@ export default function HomePage({ navigate, onSearchJobs }) {
               onChange={(e) => setQuery(e.target.value)}
             />
             <button type="submit" className="btn btn-primary btn-lg">
-              <Search size={17} /> Find Jobs
+              <Search size={16} /> Find Jobs
             </button>
           </form>
         </div>
@@ -59,65 +51,63 @@ export default function HomePage({ navigate, onSearchJobs }) {
       {/* How It Works */}
       <section className="section">
         <div className="container">
-          <div className="flex-between" style={{ marginBottom: '1.25rem' }}>
-            <div>
-              <h2 style={{ fontSize: '1.45rem', fontWeight: 800 }}>How LinkedOut Works</h2>
-              <p className="muted" style={{ fontSize: '0.9rem' }}>
-                From skill verification to offer letter in three focused steps.
-              </p>
-            </div>
+          <div style={{ marginBottom: '1.15rem' }}>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Core Workflow</h2>
+            <p className="muted" style={{ fontSize: '0.88rem' }}>
+              From skill verification to interview scheduling in three structured steps.
+            </p>
           </div>
 
           <div className="grid-3">
             <div className="card card-hover" onClick={() => navigate('career-twin')} style={{ cursor: 'pointer' }}>
-              <div className="badge badge-indigo" style={{ marginBottom: '0.75rem' }}>
-                <FileText size={14} /> Step 1 · Career Twin &amp; ATS Resume
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.4rem' }}>
-                Craft Your Living Profile
+              <span className="badge badge-indigo" style={{ marginBottom: '0.65rem' }}>
+                <FileText size={13} /> 1. Career Twin &amp; Resumes
+              </span>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+                Build Once, Export Anywhere
               </h3>
-              <p className="muted" style={{ fontSize: '0.87rem' }}>
-                Populate your Education, Skills, Projects, and Experience once — then export Modern, Professional, or
-                Creative ATS resumes as PDF.
+              <p className="muted" style={{ fontSize: '0.85rem' }}>
+                Manage education, projects, experience, and links in one profile — switch between Modern, Professional,
+                and Creative ATS templates without losing data.
               </p>
             </div>
 
             <div className="card card-hover" onClick={() => navigate('assessments')} style={{ cursor: 'pointer' }}>
-              <div className="badge badge-emerald" style={{ marginBottom: '0.75rem' }}>
-                <Award size={14} /> Step 2 · Skill Assessments
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.4rem' }}>
-                Verify Skills &amp; Climb Ranks
+              <span className="badge badge-emerald" style={{ marginBottom: '0.65rem' }}>
+                <Award size={13} /> 2. Skill Verification
+              </span>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.35rem' }}>
+                Verify Skills &amp; Rank Globally
               </h3>
-              <p className="muted" style={{ fontSize: '0.87rem' }}>
-                Pass timed technical quizzes (70%+) to unlock Verified badges on your Career Twin and earn points on the
-                Global Leaderboard.
+              <p className="muted" style={{ fontSize: '0.85rem' }}>
+                Pass timed quizzes (70%+) to sync Verified badges directly to your Career Twin and compete on the Global
+                Ranking Leaderboard.
               </p>
             </div>
 
             <div className="card card-hover" onClick={() => navigate('jobs')} style={{ cursor: 'pointer' }}>
-              <div className="badge badge-sky" style={{ marginBottom: '0.75rem' }}>
-                <Briefcase size={14} /> Step 3 · Smart Matching
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.4rem' }}>
+              <span className="badge badge-sky" style={{ marginBottom: '0.65rem' }}>
+                <Briefcase size={13} /> 3. Smart Matching
+              </span>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.35rem' }}>
                 Apply &amp; Track Lifecycle
               </h3>
-              <p className="muted" style={{ fontSize: '0.87rem' }}>
-                See instant Match Scores and eligibility checks for every role, apply with one click, and follow your
-                real-time Application Timeline.
+              <p className="muted" style={{ fontSize: '0.85rem' }}>
+                Review your match breakdown and eligibility, preview your attached resume before submitting, and track
+                interviews in one consistent timezone.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Categories Grid (CareerHub parity) */}
+      {/* Categories Grid */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="flex-between" style={{ marginBottom: '1.15rem' }}>
+          <div className="flex-between" style={{ marginBottom: '1rem' }}>
             <div>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Explore by Domain</h2>
-              <p className="muted" style={{ fontSize: '0.88rem' }}>
+              <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Explore by Domain</h2>
+              <p className="muted" style={{ fontSize: '0.86rem' }}>
                 Browse active opportunities grouped by engineering specialization.
               </p>
             </div>
@@ -140,25 +130,26 @@ export default function HomePage({ navigate, onSearchJobs }) {
                 <div className="flex-row">
                   <div
                     style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: 10,
-                      background: 'var(--primary-soft)',
+                      width: 36,
+                      height: 36,
+                      borderRadius: 9,
+                      background: 'var(--surface-muted)',
+                      border: '1px solid var(--border)',
                       color: 'var(--primary)',
                       display: 'grid',
                       placeItems: 'center'
                     }}
                   >
-                    <Layers size={18} />
+                    <Layers size={16} />
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{cat.name}</div>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{cat.name}</div>
+                    <div className="muted" style={{ fontSize: '0.78rem' }}>
                       {cat.count} open {cat.count === 1 ? 'role' : 'roles'}
                     </div>
                   </div>
                 </div>
-                <ArrowRight size={16} color="var(--ink-subtle)" />
+                <ArrowRight size={15} color="var(--ink-subtle)" />
               </div>
             ))}
           </div>
@@ -168,10 +159,10 @@ export default function HomePage({ navigate, onSearchJobs }) {
       {/* Featured Jobs */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="flex-between" style={{ marginBottom: '1.15rem' }}>
+          <div className="flex-between" style={{ marginBottom: '1rem' }}>
             <div>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Featured Openings</h2>
-              <p className="muted" style={{ fontSize: '0.88rem' }}>
+              <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Featured Openings</h2>
+              <p className="muted" style={{ fontSize: '0.86rem' }}>
                 Fresh roles from verified recruiters looking for students and fresh graduates.
               </p>
             </div>
@@ -189,15 +180,15 @@ export default function HomePage({ navigate, onSearchJobs }) {
                 onClick={() => navigate('jobs')}
               >
                 <div>
-                  <div className="flex-between" style={{ marginBottom: '0.75rem' }}>
-                    <span style={{ fontSize: '1.6rem' }}>{job.logo || '💼'}</span>
+                  <div className="flex-between" style={{ marginBottom: '0.7rem' }}>
+                    <span style={{ fontSize: '1.5rem' }}>{job.logo || '💼'}</span>
                     <span className="badge badge-indigo">{job.type}</span>
                   </div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>{job.title}</h3>
-                  <p className="muted" style={{ fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                  <h3 style={{ fontSize: '0.98rem', fontWeight: 700, marginBottom: '0.2rem' }}>{job.title}</h3>
+                  <p className="muted" style={{ fontSize: '0.84rem', marginBottom: '0.7rem' }}>
                     {job.company}
                   </p>
-                  <div className="flex-row" style={{ marginBottom: '0.85rem' }}>
+                  <div className="flex-row" style={{ marginBottom: '0.8rem' }}>
                     {(job.requiredSkills || []).slice(0, 3).map((sk) => (
                       <span key={sk} className="badge badge-slate">
                         {sk}
@@ -205,7 +196,10 @@ export default function HomePage({ navigate, onSearchJobs }) {
                     ))}
                   </div>
                 </div>
-                <div className="flex-between" style={{ borderTop: '1px solid var(--border)', paddingTop: '0.65rem', fontSize: '0.8rem' }}>
+                <div
+                  className="flex-between"
+                  style={{ borderTop: '1px solid var(--border)', paddingTop: '0.6rem', fontSize: '0.79rem' }}
+                >
                   <span className="muted flex-row">
                     <MapPin size={13} /> {job.location}
                   </span>

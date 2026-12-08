@@ -10,6 +10,7 @@ import {
   mockUsers
 } from '../utils/mockStore.js';
 import { calculateProfileCompletion } from '../utils/matching.js';
+import { syncTwinWithAssessmentResults } from './careerTwinController.js';
 
 const sanitizeAssessmentMeta = (a, userResults = []) => {
   const attempts = userResults.filter(
@@ -40,23 +41,9 @@ const sanitizeAssessmentMeta = (a, userResults = []) => {
 const verifySkillOnCareerTwin = async (userId, skillTag, percentage) => {
   if (isDbConnected()) {
     try {
-      let twin = await CareerTwin.findOne({ userId });
+      const twin = await CareerTwin.findOne({ userId });
       if (twin) {
-        const existing = twin.skills.find(
-          (s) => s.name.toLowerCase() === skillTag.toLowerCase()
-        );
-        if (existing) {
-          existing.verified = true;
-          existing.verifiedScore = Math.max(existing.verifiedScore || 0, percentage);
-        } else {
-          twin.skills.push({
-            name: skillTag,
-            category: 'Other',
-            proficiency: percentage >= 90 ? 'Expert' : 'Advanced',
-            verified: true,
-            verifiedScore: percentage
-          });
-        }
+        await syncTwinWithAssessmentResults(twin);
         twin.calculateCompletion();
         await twin.save();
         return twin;
@@ -68,23 +55,7 @@ const verifySkillOnCareerTwin = async (userId, skillTag, percentage) => {
 
   const twin = mockCareerTwins.find((t) => String(t.userId) === String(userId));
   if (twin) {
-    twin.skills = twin.skills || [];
-    const existing = twin.skills.find(
-      (s) => s.name.toLowerCase() === skillTag.toLowerCase()
-    );
-    if (existing) {
-      existing.verified = true;
-      existing.verifiedScore = Math.max(existing.verifiedScore || 0, percentage);
-    } else {
-      twin.skills.push({
-        _id: `sk_${Date.now()}`,
-        name: skillTag,
-        category: 'Other',
-        proficiency: percentage >= 90 ? 'Expert' : 'Advanced',
-        verified: true,
-        verifiedScore: percentage
-      });
-    }
+    await syncTwinWithAssessmentResults(twin);
     twin.profileCompletion = calculateProfileCompletion(twin);
   }
   return twin;

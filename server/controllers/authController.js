@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import User from '../models/User.js';
 import CareerTwin from '../models/CareerTwin.js';
 import { isDbConnected } from '../config/db.js';
@@ -31,17 +32,21 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide all required fields' });
     }
 
-    const userRole = ['student', 'recruiter', 'admin'].includes(role) ? role : 'student';
+    if (String(password).length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long' });
+    }
+
+    const userRole = ['student', 'recruiter'].includes(role) ? role : 'student';
 
     if (isDbConnected()) {
-      const userExists = await User.findOne({ email: email.toLowerCase() });
+      const userExists = await User.findOne({ email: email.toLowerCase().trim() });
       if (userExists) {
         return res.status(400).json({ success: false, message: 'An account with this email already exists' });
       }
 
       const user = await User.create({
-        name,
-        email,
+        name: name.trim(),
+        email: email.toLowerCase().trim(),
         password,
         role: userRole
       });
@@ -50,8 +55,8 @@ export const registerUser = async (req, res) => {
         await CareerTwin.create({
           userId: user._id,
           personal: {
-            fullName: name,
-            email
+            fullName: name.trim(),
+            email: email.toLowerCase().trim()
           }
         });
       }
@@ -60,8 +65,7 @@ export const registerUser = async (req, res) => {
       return res.status(201).json({ success: true, data: formatAuthResponse(user, token) });
     }
 
-    // In-memory mock fallback
-    const existsInMock = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
+    const existsInMock = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase().trim());
     if (existsInMock) {
       return res.status(400).json({ success: false, message: 'An account with this email already exists' });
     }
@@ -70,8 +74,8 @@ export const registerUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = {
       _id: newId,
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+      email: email.toLowerCase().trim(),
       password: hashedPassword,
       role: userRole,
       company: company || '',
@@ -85,8 +89,8 @@ export const registerUser = async (req, res) => {
         _id: `ct_${Date.now()}`,
         userId: newId,
         personal: {
-          fullName: name,
-          email: email.toLowerCase(),
+          fullName: name.trim(),
+          email: email.toLowerCase().trim(),
           headline: '',
           bio: '',
           phone: '',
@@ -106,6 +110,11 @@ export const registerUser = async (req, res) => {
           jobTypes: ['Remote', 'Hybrid'],
           expectedSalary: '',
           noticePeriod: 'Immediate'
+        },
+        resumeSettings: {
+          preferredTemplate: 'modern',
+          customSummary: '',
+          achievements: []
         },
         profileCompletion: 0
       });
@@ -129,21 +138,29 @@ export const loginUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide email and password' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     if (isDbConnected()) {
-      const user = await User.findOne({ email: email.toLowerCase() });
+      const user = await User.findOne({ email: normalizedEmail });
       if (user && (await user.matchPassword(password))) {
         const token = generateToken(user._id);
         return res.json({ success: true, data: formatAuthResponse(user, token) });
       }
+      if (user) {
+        return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      }
     }
 
-    const mockUser = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
+    const mockUser = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
     if (!mockUser) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    // Seeded demo accounts don't store a hashed password; newly registered mock users do
-    const isMatch = mockUser.password ? await bcrypt.compare(password, mockUser.password) : true;
+    // Seeded mock accounts default to 'password123' (matching seedDatabase.js) unless changed
+    const isMatch = mockUser.password
+      ? await bcrypt.compare(password, mockUser.password)
+      : password === 'password123';
+
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
@@ -156,12 +173,111 @@ export const loginUser = async (req, res) => {
   }
 };
 
+// @desc    Request password recovery code
+// @route   POST /api/auth/forgot-password
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Please provide your registered email address' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const resetCode = String(crypto.randomInt(100000, 999999));
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    if (isDbConnected()) {
+      const user = await User.findOne({ email: normalizedEmail });
+      if (user) {
+        user.resetPasswordToken = resetCode;
+        user.resetPasswordExpires = expiresAt;
+        await user.save({ validateBeforeSave: false });
+        return res.json({
+          success: true,
+          message: 'Password recovery code generated (valid for 15 minutes).',
+          data: { email: normalizedEmail, resetCode, expiresAt }
+        });
+      }
+    }
+
+    const mockUser = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
+    if (!mockUser) {
+      return res.status(404).json({ success: false, message: 'No account found with that email address' });
+    }
+
+    mockUser.resetPasswordToken = resetCode;
+    mockUser.resetPasswordExpires = expiresAt;
+
+    return res.json({
+      success: true,
+      message: 'Password recovery code generated (valid for 15 minutes).',
+      data: { email: normalizedEmail, resetCode, expiresAt }
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to initiate password reset' });
+  }
+};
+
+// @desc    Reset password using recovery code
+// @route   POST /api/auth/reset-password
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, resetCode, newPassword } = req.body;
+    if (!email || !resetCode || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, recovery code, and new password are required' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters long' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const now = new Date();
+
+    if (isDbConnected()) {
+      const user = await User.findOne({
+        email: normalizedEmail,
+        resetPasswordToken: String(resetCode).trim(),
+        resetPasswordExpires: { $gt: now }
+      });
+      if (user) {
+        user.password = newPassword;
+        user.resetPasswordToken = null;
+        user.resetPasswordExpires = null;
+        await user.save();
+        return res.json({ success: true, message: 'Password updated successfully. You can now sign in.' });
+      }
+    }
+
+    const mockUser = mockUsers.find(
+      (u) =>
+        u.email.toLowerCase() === normalizedEmail &&
+        u.resetPasswordToken === String(resetCode).trim() &&
+        u.resetPasswordExpires &&
+        new Date(u.resetPasswordExpires) > now
+    );
+
+    if (!mockUser) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired recovery code' });
+    }
+
+    mockUser.password = await bcrypt.hash(newPassword, 10);
+    mockUser.resetPasswordToken = null;
+    mockUser.resetPasswordExpires = null;
+
+    return res.json({ success: true, message: 'Password updated successfully. You can now sign in.' });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Failed to reset password' });
+  }
+};
+
 // @desc    Get currently logged-in user profile
 // @route   GET /api/auth/me
 export const getMe = async (req, res) => {
   try {
     const userObj = req.user?.toObject ? req.user.toObject() : { ...req.user };
     delete userObj.password;
+    delete userObj.resetPasswordToken;
+    delete userObj.resetPasswordExpires;
     return res.json({ success: true, data: userObj });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

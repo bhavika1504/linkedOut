@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Briefcase,
   Building2,
@@ -9,101 +9,321 @@ import {
   LayoutDashboard,
   LogOut,
   LogIn,
-  Home
+  Home,
+  ChevronDown,
+  ShieldCheck,
+  Menu,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar({ page, navigate, onQuickDemo }) {
   const { user, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const publicLinks = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'jobs', label: 'Jobs', icon: Briefcase },
-    { id: 'companies', label: 'Companies', icon: Building2 },
-    { id: 'assessments', label: 'Skill Quizzes', icon: Award },
-    { id: 'leaderboard', label: 'Leaderboard', icon: Trophy }
-  ];
+  const handleNav = (target) => {
+    setMobileOpen(false);
+    navigate(target);
+  };
 
-  const studentLinks = [
-    { id: 'student-dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'career-twin', label: 'Career Twin', icon: UserCircle },
-    { id: 'resume-builder', label: 'Resume Builder', icon: FileText }
-  ];
-
-  const recruiterLinks = [{ id: 'recruiter-dashboard', label: 'Recruiter Hub', icon: LayoutDashboard }];
-
-  const roleLinks = user?.role === 'student' ? studentLinks : user?.role === 'recruiter' || user?.role === 'admin' ? recruiterLinks : [];
+  const isCareerToolActive = page === 'career-twin' || page === 'resume-builder';
 
   return (
     <header className="navbar">
-      <div className="container navbar-inner">
-        <div className="brand" onClick={() => navigate('home')}>
-          <div className="brand-mark">LO</div>
-          <div>
+      <div className="container">
+        <div className="navbar-inner">
+          {/* Left: Brand Logo */}
+          <div className="brand" onClick={() => handleNav('home')}>
+            <div className="brand-mark">LO</div>
             <span>LinkedOut</span>
-            <span
-              style={{
-                fontSize: '0.68rem',
-                marginLeft: '0.45rem',
-                padding: '0.12rem 0.45rem',
-                borderRadius: '999px',
-                background: 'var(--primary-soft)',
-                color: 'var(--primary)',
-                fontWeight: 700
-              }}
+          </div>
+
+          {/* Center: Single Rounded Capsule of Navigation Links */}
+          <nav className="nav-capsule" aria-label="Main navigation">
+            <button
+              className={`nav-link ${page === 'home' ? 'active' : ''}`}
+              onClick={() => handleNav('home')}
             >
-              Career Twin
-            </span>
+              <Home size={14} /> Home
+            </button>
+            <button
+              className={`nav-link ${page === 'jobs' ? 'active' : ''}`}
+              onClick={() => handleNav('jobs')}
+            >
+              <Briefcase size={14} /> Jobs
+            </button>
+            <button
+              className={`nav-link ${page === 'companies' ? 'active' : ''}`}
+              onClick={() => handleNav('companies')}
+            >
+              <Building2 size={14} /> Companies
+            </button>
+            <button
+              className={`nav-link ${page === 'assessments' ? 'active' : ''}`}
+              onClick={() => handleNav('assessments')}
+            >
+              <Award size={14} /> Quizzes
+            </button>
+            <button
+              className={`nav-link ${page === 'leaderboard' ? 'active' : ''}`}
+              onClick={() => handleNav('leaderboard')}
+            >
+              <Trophy size={14} /> Leaderboard
+            </button>
+
+            {user?.role === 'student' && (
+              <>
+                <button
+                  className={`nav-link ${page === 'student-dashboard' ? 'active' : ''}`}
+                  onClick={() => handleNav('student-dashboard')}
+                >
+                  <LayoutDashboard size={14} /> Dashboard
+                </button>
+                <div className="nav-dropdown">
+                  <button
+                    type="button"
+                    className={`nav-link ${isCareerToolActive ? 'active' : ''}`}
+                    onClick={() => handleNav('career-twin')}
+                  >
+                    <UserCircle size={14} /> Profile <ChevronDown size={13} />
+                  </button>
+                  <div className="nav-dropdown-menu" role="menu">
+                    <button
+                      type="button"
+                      className={`nav-dropdown-item ${page === 'career-twin' ? 'active' : ''}`}
+                      onClick={() => handleNav('career-twin')}
+                    >
+                      <UserCircle size={15} /> Career Twin Editor
+                    </button>
+                    <button
+                      type="button"
+                      className={`nav-dropdown-item ${page === 'resume-builder' ? 'active' : ''}`}
+                      onClick={() => handleNav('resume-builder')}
+                    >
+                      <FileText size={15} /> ATS Resume Builder
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {(user?.role === 'recruiter' || user?.role === 'admin') && (
+              <button
+                className={`nav-link ${page === 'recruiter-dashboard' ? 'active' : ''}`}
+                onClick={() => handleNav('recruiter-dashboard')}
+              >
+                <LayoutDashboard size={14} /> Recruiter Hub
+              </button>
+            )}
+
+            {user?.role === 'admin' && (
+              <button
+                className={`nav-link ${page === 'admin-dashboard' ? 'active' : ''}`}
+                onClick={() => handleNav('admin-dashboard')}
+              >
+                <ShieldCheck size={14} /> Admin
+              </button>
+            )}
+          </nav>
+
+          {/* Right: Profile / Auth Actions */}
+          <div className="nav-actions">
+            <div className="nav-actions-desktop flex-row">
+              {!user ? (
+                <>
+                  <div className="nav-dropdown nav-dropdown-right">
+                    <button type="button" className="nav-action-pill">
+                      Demo <ChevronDown size={13} />
+                    </button>
+                    <div className="nav-dropdown-menu" role="menu">
+                      <button
+                        type="button"
+                        className="nav-dropdown-item"
+                        onClick={() => onQuickDemo('student')}
+                      >
+                        <UserCircle size={15} /> Demo Student
+                      </button>
+                      <button
+                        type="button"
+                        className="nav-dropdown-item"
+                        onClick={() => onQuickDemo('recruiter')}
+                      >
+                        <Briefcase size={15} /> Demo Recruiter
+                      </button>
+                      <button
+                        type="button"
+                        className="nav-dropdown-item"
+                        onClick={() => onQuickDemo('admin')}
+                      >
+                        <ShieldCheck size={15} /> Demo Admin
+                      </button>
+                    </div>
+                  </div>
+                  <button className="btn btn-primary btn-sm" onClick={() => handleNav('auth')}>
+                    <LogIn size={14} /> Sign In
+                  </button>
+                </>
+              ) : (
+                <div className="nav-dropdown nav-dropdown-right">
+                  <button type="button" className="nav-action-pill">
+                    <span>{user.name?.split(' ')[0]}</span>
+                    <span className="badge badge-indigo" style={{ textTransform: 'capitalize' }}>
+                      {user.role}
+                    </span>
+                    <ChevronDown size={13} />
+                  </button>
+                  <div className="nav-dropdown-menu" role="menu">
+                    {user.role === 'student' && (
+                      <>
+                        <button
+                          type="button"
+                          className="nav-dropdown-item"
+                          onClick={() => handleNav('student-dashboard')}
+                        >
+                          <LayoutDashboard size={15} /> Student Dashboard
+                        </button>
+                        <button
+                          type="button"
+                          className="nav-dropdown-item"
+                          onClick={() => handleNav('career-twin')}
+                        >
+                          <UserCircle size={15} /> Career Twin
+                        </button>
+                        <button
+                          type="button"
+                          className="nav-dropdown-item"
+                          onClick={() => handleNav('resume-builder')}
+                        >
+                          <FileText size={15} /> Resume Builder
+                        </button>
+                      </>
+                    )}
+                    {user.role === 'recruiter' && (
+                      <button
+                        type="button"
+                        className="nav-dropdown-item"
+                        onClick={() => handleNav('recruiter-dashboard')}
+                      >
+                        <LayoutDashboard size={15} /> Recruiter Hub
+                      </button>
+                    )}
+                    {user.role === 'admin' && (
+                      <>
+                        <button
+                          type="button"
+                          className="nav-dropdown-item"
+                          onClick={() => handleNav('admin-dashboard')}
+                        >
+                          <ShieldCheck size={15} /> Admin Overview
+                        </button>
+                        <button
+                          type="button"
+                          className="nav-dropdown-item"
+                          onClick={() => handleNav('recruiter-dashboard')}
+                        >
+                          <LayoutDashboard size={15} /> Recruiter Hub
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="nav-dropdown-item"
+                      style={{ color: 'var(--rose)' }}
+                      onClick={() => {
+                        logout();
+                        handleNav('home');
+                      }}
+                    >
+                      <LogOut size={15} /> Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm nav-mobile-toggle"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+            </button>
           </div>
         </div>
 
-        <nav className="nav-links" aria-label="Main navigation">
-          {[...publicLinks, ...roleLinks].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                className={`nav-link ${page === item.id ? 'active' : ''}`}
-                onClick={() => navigate(item.id)}
-              >
-                <Icon size={15} />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
+        {/* Responsive Mobile Drawer */}
+        {mobileOpen && (
+          <div className="nav-mobile-drawer">
+            <button className={`nav-link ${page === 'home' ? 'active' : ''}`} onClick={() => handleNav('home')}>
+              <Home size={15} /> Home
+            </button>
+            <button className={`nav-link ${page === 'jobs' ? 'active' : ''}`} onClick={() => handleNav('jobs')}>
+              <Briefcase size={15} /> Jobs
+            </button>
+            <button className={`nav-link ${page === 'companies' ? 'active' : ''}`} onClick={() => handleNav('companies')}>
+              <Building2 size={15} /> Companies
+            </button>
+            <button className={`nav-link ${page === 'assessments' ? 'active' : ''}`} onClick={() => handleNav('assessments')}>
+              <Award size={15} /> Skill Quizzes
+            </button>
+            <button className={`nav-link ${page === 'leaderboard' ? 'active' : ''}`} onClick={() => handleNav('leaderboard')}>
+              <Trophy size={15} /> Leaderboard
+            </button>
 
-        <div className="nav-actions">
-          {!user ? (
-            <>
-              <button className="btn btn-secondary btn-sm" onClick={() => onQuickDemo('student')}>
-                Demo Student
+            {user?.role === 'student' && (
+              <>
+                <button className={`nav-link ${page === 'student-dashboard' ? 'active' : ''}`} onClick={() => handleNav('student-dashboard')}>
+                  <LayoutDashboard size={15} /> Dashboard
+                </button>
+                <button className={`nav-link ${page === 'career-twin' ? 'active' : ''}`} onClick={() => handleNav('career-twin')}>
+                  <UserCircle size={15} /> Career Twin
+                </button>
+                <button className={`nav-link ${page === 'resume-builder' ? 'active' : ''}`} onClick={() => handleNav('resume-builder')}>
+                  <FileText size={15} /> ATS Resume Builder
+                </button>
+              </>
+            )}
+
+            {(user?.role === 'recruiter' || user?.role === 'admin') && (
+              <button className={`nav-link ${page === 'recruiter-dashboard' ? 'active' : ''}`} onClick={() => handleNav('recruiter-dashboard')}>
+                <LayoutDashboard size={15} /> Recruiter Hub
               </button>
-              <button className="btn btn-secondary btn-sm" onClick={() => onQuickDemo('recruiter')}>
-                Demo Recruiter
+            )}
+
+            {user?.role === 'admin' && (
+              <button className={`nav-link ${page === 'admin-dashboard' ? 'active' : ''}`} onClick={() => handleNav('admin-dashboard')}>
+                <ShieldCheck size={15} /> Admin Overview
               </button>
-              <button className="btn btn-primary btn-sm" onClick={() => navigate('auth')}>
-                <LogIn size={14} /> Sign In
-              </button>
-            </>
-          ) : (
-            <div className="flex-row">
-              <span className="badge badge-indigo">
-                {user.name.split(' ')[0]} · {user.role}
-              </span>
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  logout();
-                  navigate('home');
-                }}
-                title="Sign out"
-              >
-                <LogOut size={14} /> Out
-              </button>
+            )}
+
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.5rem', marginTop: '0.25rem' }} className="flex-row">
+              {!user ? (
+                <>
+                  <button className="btn btn-secondary btn-sm" onClick={() => { setMobileOpen(false); onQuickDemo('student'); }}>
+                    Demo Student
+                  </button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => { setMobileOpen(false); onQuickDemo('recruiter'); }}>
+                    Demo Recruiter
+                  </button>
+                  <button className="btn btn-primary btn-sm" onClick={() => handleNav('auth')}>
+                    Sign In
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="btn btn-danger btn-sm"
+                  onClick={() => {
+                    logout();
+                    handleNav('home');
+                  }}
+                >
+                  <LogOut size={14} /> Sign Out ({user.name?.split(' ')[0]})
+                </button>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </header>
   );

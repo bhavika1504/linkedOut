@@ -20,7 +20,9 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {
-    throw new Error(data.message || `Request failed (${res.status})`);
+    const err = new Error(data.message || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
@@ -29,6 +31,10 @@ export const api = {
   // Auth
   login: (payload) => request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   register: (payload) => request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  forgotPassword: (payload) =>
+    request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
+  resetPassword: (payload) =>
+    request('/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
   demoLogin: (role) => request('/auth/demo', { method: 'POST', body: JSON.stringify({ role }) }),
   getMe: () => request('/auth/me'),
 
@@ -60,6 +66,8 @@ export const api = {
   updateApplicationStatus: (id, payload) =>
     request(`/applications/${id}/status`, { method: 'PATCH', body: JSON.stringify(payload) }),
   withdrawApplication: (id) => request(`/applications/${id}`, { method: 'DELETE' }),
+  restoreApplication: (application) =>
+    request('/applications/restore', { method: 'POST', body: JSON.stringify({ application }) }),
 
   // Skill Assessments & Global Ranking
   getAssessments: (params = {}) => {
@@ -72,5 +80,10 @@ export const api = {
   submitAssessment: (id, payload) =>
     request(`/assessments/${id}/submit`, { method: 'POST', body: JSON.stringify(payload) }),
   getMyAssessmentResults: () => request('/assessments/results/me'),
-  getLeaderboard: () => request('/assessments/leaderboard')
+  getLeaderboard: () => request('/assessments/leaderboard'),
+
+  // Admin
+  getAdminOverview: () => request('/admin/overview'),
+  updateUserRole: (id, role) =>
+    request(`/admin/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role }) })
 };

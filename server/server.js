@@ -10,6 +10,7 @@ import careerTwinRoutes from './routes/careerTwinRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import assessmentRoutes from './routes/assessmentRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.use('/api/career-twin', careerTwinRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/assessments', assessmentRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Serve built React frontend in single-service production deployments
 const clientDistPath = path.resolve(__dirname, '../client/dist');

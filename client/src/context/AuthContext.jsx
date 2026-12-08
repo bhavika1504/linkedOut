@@ -27,10 +27,12 @@ export function AuthProvider({ children }) {
         setUser(res.data);
         localStorage.setItem('linkedout_user', JSON.stringify(res.data));
       })
-      .catch(() => {
-        localStorage.removeItem('linkedout_token');
-        localStorage.removeItem('linkedout_user');
-        setUser(null);
+      .catch((err) => {
+        if (err.status === 401 || err.status === 403) {
+          localStorage.removeItem('linkedout_token');
+          localStorage.removeItem('linkedout_user');
+          setUser(null);
+        }
       })
       .finally(() => setLoading(false));
   }, []);

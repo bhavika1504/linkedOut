@@ -1,7 +1,7 @@
 import CareerTwin from '../models/CareerTwin.js';
 import AssessmentResult from '../models/AssessmentResult.js';
 import { isDbConnected } from '../config/db.js';
-import { mockCareerTwins, mockAssessmentResults } from '../utils/mockStore.js';
+import { isDemoUserId, mockCareerTwins, mockAssessmentResults } from '../utils/mockStore.js';
 import { calculateProfileCompletion } from '../utils/matching.js';
 
 const buildEmptyTwin = (user) => ({

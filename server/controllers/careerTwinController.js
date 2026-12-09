@@ -44,14 +44,14 @@ export const syncTwinWithAssessmentResults = async (twin) => {
   const userId = twin.userId;
 
   let results = [];
-  if (isDbConnected()) {
+  if (isDbConnected() && !isDemoUserId(userId)) {
     try {
       results = await AssessmentResult.find({ userId, passed: true }).lean();
-    } catch {
-      // Fallback
+    } catch (error) {
+      throw error;
     }
   }
-  if (results.length === 0) {
+  if (!isDbConnected() || isDemoUserId(userId)) {
     results = mockAssessmentResults.filter(
       (r) => String(r.userId) === String(userId) && r.passed
     );
@@ -102,14 +102,14 @@ export const findCareerTwinByUserId = async (userId) => {
   const uid = String(userId);
   let twin = null;
 
-  if (isDbConnected()) {
+  if (isDbConnected() && !isDemoUserId(userId)) {
     try {
       twin = await CareerTwin.findOne({ userId });
-    } catch {
-      // Fall back to mockStore if userId is a mock string id
+    } catch (error) {
+      throw error;
     }
   }
-  if (!twin) {
+  if (!twin && (!isDbConnected() || isDemoUserId(userId))) {
     twin = mockCareerTwins.find((t) => String(t.userId) === uid) || null;
   }
 
@@ -125,7 +125,7 @@ export const getMyCareerTwin = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    if (isDbConnected()) {
+    if (isDbConnected() && !isDemoUserId(userId)) {
       try {
         let twin = await CareerTwin.findOne({ userId });
         if (!twin) {
@@ -138,8 +138,8 @@ export const getMyCareerTwin = async (req, res) => {
         twin.calculateCompletion();
         await twin.save();
         return res.json({ success: true, data: twin });
-      } catch {
-        // Continue to mockStore fallback for demo string IDs
+      } catch (error) {
+        throw error;
       }
     }
 
@@ -172,7 +172,7 @@ export const updateMyCareerTwin = async (req, res) => {
       'resumeSettings'
     ];
 
-    if (isDbConnected()) {
+    if (isDbConnected() && !isDemoUserId(userId)) {
       try {
         let twin = await CareerTwin.findOne({ userId });
         if (!twin) {
@@ -187,8 +187,8 @@ export const updateMyCareerTwin = async (req, res) => {
         twin.calculateCompletion();
         await twin.save();
         return res.json({ success: true, data: twin, message: 'Career Twin updated successfully' });
-      } catch {
-        // Fallback for mock demo user ids
+      } catch (error) {
+        throw error;
       }
     }
 

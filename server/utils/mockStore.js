@@ -1,5 +1,7 @@
 // In-memory mock store that provides seamless zero-downtime persistence and seeding
 
+export const isDemoUserId = (userId) => String(userId || '').startsWith('user_demo_');
+
 export const mockUsers = [
   {
     _id: 'user_demo_student_01',

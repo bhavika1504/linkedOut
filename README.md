@@ -10,6 +10,7 @@ LinkedOut is a full-stack career platform for students and recruiters. Students 
 - Job search, eligibility checks, and skill-based match scores
 - Application tracking with status history
 - Timed skill assessments, verified skill badges, and a leaderboard
+- Gemini-assisted resume summary drafting from a student's Career Twin
 - Recruiter dashboards for job and applicant management
 - In-memory demo data when MongoDB is unavailable
 
@@ -22,7 +23,7 @@ LinkedOut is a full-stack career platform for students and recruiters. Students 
 
 ## Requirements
 
-- Node.js and npm
+- Node.js 18+ and npm
 - MongoDB is optional for local demos. The API falls back to its in-memory mock store if MongoDB is unavailable.
 
 ## Run locally
@@ -43,9 +44,12 @@ The API runs at `http://localhost:5000`. It reads an optional `server/.env` file
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/linkedout
 JWT_SECRET=replace-with-a-private-secret
+GEMINI_API_KEY=your-gemini-api-key
 ```
 
 When `MONGODB_URI` is omitted, the server uses the local MongoDB URL shown above and falls back to mock data if it cannot connect. Set a private `JWT_SECRET` for deployments.
+
+The resume summary assistant uses `GEMINI_API_KEY` on the server. Optionally set `GEMINI_MODEL` to choose a Gemini model; the default is `gemini-2.5-flash`. The API key is never sent to the browser.
 
 ### 2. Start the web app
 
@@ -59,7 +63,7 @@ Open the Vite URL printed in the terminal (normally `http://localhost:5173`). Th
 
 ## Demo access
 
-Use **Demo Login** on the sign-in page to enter the platform without creating an account. Demo users and sample records are provided by the mock store.
+Use **Demo Login** on the sign-in page to enter the sample environment without creating an account. Demo Login uses one shared in-memory seed dataset across student, recruiter, and admin panels, even when MongoDB is connected. Create or sign in to a regular account to use MongoDB-backed records.
 
 ## Useful commands
 

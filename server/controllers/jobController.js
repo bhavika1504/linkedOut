@@ -1,7 +1,7 @@
 import Job from '../models/Job.js';
 import Application from '../models/Application.js';
 import { isDbConnected } from '../config/db.js';
-import { mockJobs, mockApplications } from '../utils/mockStore.js';
+import { isDemoUserId, mockJobs, mockApplications } from '../utils/mockStore.js';
 import { calculateMatchBreakdown, checkEligibility } from '../utils/matching.js';
 import { findCareerTwinByUserId } from './careerTwinController.js';
 
@@ -63,10 +63,9 @@ const getPostedCutoff = (postedDateFilter) => {
   return null;
 };
 
-const loadAllJobs = async () => {
-  if (isDbConnected()) {
-    const dbJobs = await Job.find().sort({ createdAt: -1 }).lean();
-    if (dbJobs.length > 0) return dbJobs;
+const loadAllJobs = async (userId) => {
+  if (isDbConnected() && !isDemoUserId(userId)) {
+    return Job.find().sort({ createdAt: -1 }).lean();
   }
   return [...mockJobs].sort(
     (a, b) => new Date(b.postedDate || b.createdAt || 0) - new Date(a.postedDate || a.createdAt || 0)
@@ -75,10 +74,10 @@ const loadAllJobs = async () => {
 
 const loadUserAppliedJobIds = async (userId) => {
   if (!userId) return new Set();
-  if (isDbConnected()) {
+  if (isDbConnected() && !isDemoUserId(userId)) {
     try {
       const apps = await Application.find({ userId }).select('jobId').lean();
-      if (apps.length > 0) return new Set(apps.map((a) => String(a.jobId)));
+      return new Set(apps.map((a) => String(a.jobId)));
     } catch {
       // Fallback for mock string user ids
     }
@@ -105,7 +104,7 @@ const enrichJobForStudent = (job, studentTwin, appliedIds) => {
 export const getJobs = async (req, res) => {
   try {
     const { search, location, type, employmentType, category, postedDate, includeInactive } = req.query;
-    let jobs = await loadAllJobs();
+    let jobs = await loadAllJobs(req.user?._id);
 
     if (includeInactive !== 'true') {
       jobs = jobs.filter((j) => j.isActive !== false);
@@ -163,7 +162,7 @@ export const getJobs = async (req, res) => {
 // @route   GET /api/jobs/categories
 export const getJobCategories = async (req, res) => {
   try {
-    const jobs = (await loadAllJobs()).filter((j) => j.isActive !== false);
+    const jobs = (await loadAllJobs(req.user?._id)).filter((j) => j.isActive !== false);
     const counts = new Map();
 
     for (const job of jobs) {
@@ -187,7 +186,7 @@ export const getJobCategories = async (req, res) => {
 // @route   GET /api/jobs/companies
 export const getCompanies = async (req, res) => {
   try {
-    const jobs = (await loadAllJobs()).filter((j) => j.isActive !== false);
+    const jobs = (await loadAllJobs(req.user?._id)).filter((j) => j.isActive !== false);
     const companyMap = new Map();
 
     for (const job of jobs) {
@@ -232,7 +231,7 @@ export const getCompanies = async (req, res) => {
 // @route   GET /api/jobs/recruiter/mine
 export const getMyPostedJobs = async (req, res) => {
   try {
-    let jobs = await loadAllJobs();
+    let jobs = await loadAllJobs(req.user._id);
     jobs = jobs.filter(
       (j) => !j.postedBy || String(j.postedBy) === String(req.user._id) || req.user.role === 'admin'
     );
@@ -261,12 +260,12 @@ export const getJobById = async (req, res) => {
 
     if (isDbConnected()) {
       try {
-        job = await Job.findById(id).lean();
+        if (!isDemoUserId(req.user?._id)) job = await Job.findById(id).lean();
       } catch {
         // Fall back to mockStore
       }
     }
-    if (!job) {
+    if (!job && (!isDbConnected() || isDemoUserId(req.user?._id))) {
       job = mockJobs.find((j) => String(j._id) === String(id));
     }
 

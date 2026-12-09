@@ -1,5 +1,17 @@
 # LinkedOut — Automated Testing & Branch Coverage Summary
 
+This file records the project's current automated test inventory and the coverage figures captured for it. The values below are a report snapshot; they have not been rerun as part of writing these documentation files.
+
+## 0. Testing techniques used
+
+- **Backend integration tests:** Node's built-in test runner executes the Express API through Supertest. Tests cover HTTP routes, response codes, validation, authentication/authorization, and multi-step user workflows.
+- **Frontend component tests:** Vitest runs in a jsdom environment with React Testing Library. Tests render components and pages and interact with them through user-visible controls rather than asserting implementation internals.
+- **Pure-function tests:** Matching/eligibility and date/time utilities are exercised with focused inputs and edge cases, including aliases, missing values, invalid dates, and timezone round trips.
+- **Isolation and deterministic data:** Test setup sets `NODE_ENV=test` and uses the mock-store path so API checks do not depend on a live MongoDB instance. This also means MongoDB-specific controller branches are not fully covered by the recorded backend run.
+- **Coverage measurement:** `c8` collects V8 coverage on the server; `@vitest/coverage-v8` collects client coverage. Statement, branch, function, and line percentages are reported separately.
+
+The current suite is primarily automated unit and API/component testing. The repository does not document a dedicated end-to-end browser suite, load/performance suite, security test suite, or CI deployment gate.
+
 ## 1. Overall Results
 
 | Scope | Test Runner | Suites / Files | Passed | Failed | Duration |

@@ -13,8 +13,8 @@ import { protect, optionalProtect, authorize } from '../middleware/authMiddlewar
 
 const router = express.Router();
 
-router.get('/categories', getJobCategories);
-router.get('/companies', getCompanies);
+router.get('/categories', optionalProtect, getJobCategories);
+router.get('/companies', optionalProtect, getCompanies);
 router.get('/recruiter/mine', protect, authorize('recruiter', 'admin'), getMyPostedJobs);
 
 router.get('/', optionalProtect, getJobs);

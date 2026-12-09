@@ -16,6 +16,7 @@ export default function ResumeBuilderPage({ notify, navigate }) {
   const [achievementsText, setAchievementsText] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [generatingSummary, setGeneratingSummary] = useState(false);
   const resumeRef = useRef(null);
 
   useEffect(() => {
@@ -54,6 +55,19 @@ export default function ResumeBuilderPage({ notify, navigate }) {
       notify(err.message, 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleGenerateSummary = async () => {
+    setGeneratingSummary(true);
+    try {
+      const res = await api.generateResumeSummary();
+      setCustomSummary(res.data.summary);
+      notify('Gemini drafted a summary from your Career Twin. Review it before saving.', 'success');
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setGeneratingSummary(false);
     }
   };
 
@@ -148,13 +162,19 @@ export default function ResumeBuilderPage({ notify, navigate }) {
 
           <div className="grid-2">
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Tailored ATS Summary</label>
+              <div className="flex-between">
+                <label className="form-label">Tailored ATS Summary</label>
+                <button className="btn btn-secondary" type="button" disabled={generatingSummary} onClick={handleGenerateSummary}>
+                  <Sparkles size={14} /> {generatingSummary ? 'Generating...' : 'Generate with Gemini'}
+                </button>
+              </div>
               <textarea
                 className="textarea"
                 rows={3}
                 value={customSummary}
                 onChange={(e) => setCustomSummary(e.target.value)}
               />
+              <small className="muted">Your profile details are sent to Google Gemini to draft this summary. Review it before saving.</small>
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Highlights / Achievements (one per line)</label>

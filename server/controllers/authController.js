@@ -146,9 +146,7 @@ export const loginUser = async (req, res) => {
         const token = generateToken(user._id);
         return res.json({ success: true, data: formatAuthResponse(user, token) });
       }
-      if (user) {
-        return res.status(401).json({ success: false, message: 'Invalid email or password' });
-      }
+      return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
     const mockUser = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
@@ -198,6 +196,7 @@ export const forgotPassword = async (req, res) => {
           data: { email: normalizedEmail, resetCode, expiresAt }
         });
       }
+      return res.status(404).json({ success: false, message: 'No account found with that email address' });
     }
 
     const mockUser = mockUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
@@ -246,6 +245,7 @@ export const resetPassword = async (req, res) => {
         await user.save();
         return res.json({ success: true, message: 'Password updated successfully. You can now sign in.' });
       }
+      return res.status(400).json({ success: false, message: 'Invalid or expired recovery code' });
     }
 
     const mockUser = mockUsers.find(
@@ -289,16 +289,7 @@ export const getMe = async (req, res) => {
 export const demoLogin = async (req, res) => {
   try {
     const role = req.body.role || 'student';
-    const fallbackDemo = mockUsers.find((u) => u.role === role) || mockUsers[0];
-    let demoUser = fallbackDemo;
-
-    if (isDbConnected()) {
-      const dbDemo = await User.findOne({ email: fallbackDemo.email.toLowerCase() }).select('-password');
-      if (dbDemo) {
-        demoUser = dbDemo;
-      }
-    }
-
+    const demoUser = mockUsers.find((u) => u.role === role) || mockUsers[0];
     const token = generateToken(demoUser._id);
 
     return res.json({

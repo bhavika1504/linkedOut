@@ -43,6 +43,7 @@ export const api = {
   updateMyCareerTwin: (payload) =>
     request('/career-twin/me', { method: 'PUT', body: JSON.stringify(payload) }),
   getCareerTwinByUserId: (userId) => request(`/career-twin/${userId}`),
+  generateResumeSummary: () => request('/ai/resume-summary', { method: 'POST' }),
 
   // Jobs, Categories & Companies
   getJobs: (params = {}) => {

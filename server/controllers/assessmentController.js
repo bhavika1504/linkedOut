@@ -7,7 +7,8 @@ import {
   mockAssessments,
   mockAssessmentResults,
   mockCareerTwins,
-  mockUsers
+  mockUsers,
+  isDemoUserId
 } from '../utils/mockStore.js';
 import { calculateProfileCompletion } from '../utils/matching.js';
 import { syncTwinWithAssessmentResults } from './careerTwinController.js';
@@ -39,7 +40,7 @@ const sanitizeAssessmentMeta = (a, userResults = []) => {
 };
 
 const verifySkillOnCareerTwin = async (userId, skillTag, percentage) => {
-  if (isDbConnected()) {
+  if (isDbConnected() && !isDemoUserId(userId)) {
     try {
       const twin = await CareerTwin.findOne({ userId });
       if (twin) {
@@ -48,8 +49,8 @@ const verifySkillOnCareerTwin = async (userId, skillTag, percentage) => {
         await twin.save();
         return twin;
       }
-    } catch {
-      // Fallback to mockStore
+    } catch (error) {
+      throw error;
     }
   }
 
@@ -68,10 +69,11 @@ export const getAssessments = async (req, res) => {
     const { search, category, difficulty } = req.query;
 
     let assessments = [];
-    if (isDbConnected()) {
+    const useSeedData = !isDbConnected() || isDemoUserId(req.user?._id);
+    if (!useSeedData) {
       assessments = await Assessment.find().lean();
     }
-    if (assessments.length === 0) {
+    if (useSeedData) {
       assessments = mockAssessments;
     }
 
@@ -95,14 +97,14 @@ export const getAssessments = async (req, res) => {
 
     let userResults = [];
     if (req.user) {
-      if (isDbConnected()) {
+      if (!useSeedData) {
         try {
           userResults = await AssessmentResult.find({ userId: req.user._id }).lean();
         } catch {
           // ignore
         }
       }
-      if (userResults.length === 0) {
+      if (useSeedData) {
         userResults = mockAssessmentResults.filter(
           (r) => String(r.userId) === String(req.user._id)
         );
@@ -123,14 +125,14 @@ export const getAssessmentForQuiz = async (req, res) => {
     const { id } = req.params;
     let assessment = null;
 
-    if (isDbConnected()) {
+    if (!isDemoUserId(req.user?._id) && isDbConnected()) {
       try {
         assessment = await Assessment.findById(id).lean();
       } catch {
         // Fallback
       }
     }
-    if (!assessment) {
+    if (!assessment && (!isDbConnected() || isDemoUserId(req.user?._id))) {
       assessment = mockAssessments.find((a) => String(a._id) === String(id));
     }
 
@@ -173,14 +175,14 @@ export const submitAssessment = async (req, res) => {
     const userId = req.user._id;
 
     let assessment = null;
-    if (isDbConnected()) {
+    if (!isDemoUserId(userId) && isDbConnected()) {
       try {
         assessment = await Assessment.findById(id).lean();
       } catch {
         // Fallback
       }
     }
-    if (!assessment) {
+    if (!assessment && (!isDbConnected() || isDemoUserId(userId))) {
       assessment = mockAssessments.find((a) => String(a._id) === String(id));
     }
 
@@ -216,7 +218,7 @@ export const submitAssessment = async (req, res) => {
     const pointsEarned = Math.round(percentage * difficultyMultiplier + speedBonus);
 
     let savedResult = null;
-    if (isDbConnected()) {
+    if (!isDemoUserId(userId) && isDbConnected()) {
       try {
         savedResult = await AssessmentResult.create({
           userId,
@@ -234,12 +236,12 @@ export const submitAssessment = async (req, res) => {
             isCorrect
           }))
         });
-      } catch {
-        // Fallback to mockStore
+      } catch (error) {
+        throw error;
       }
     }
 
-    if (!savedResult) {
+    if (!isDbConnected() || isDemoUserId(userId)) {
       savedResult = {
         _id: `res_${Date.now()}`,
         userId,
@@ -296,7 +298,7 @@ export const getMyAssessmentResults = async (req, res) => {
     const userId = req.user._id;
     let results = [];
 
-    if (isDbConnected()) {
+    if (!isDemoUserId(userId) && isDbConnected()) {
       try {
         results = await AssessmentResult.find({ userId }).sort({ takenAt: -1 }).lean();
       } catch {
@@ -304,7 +306,7 @@ export const getMyAssessmentResults = async (req, res) => {
       }
     }
 
-    if (results.length === 0) {
+    if (!isDbConnected() || isDemoUserId(userId)) {
       results = mockAssessmentResults
         .filter((r) => String(r.userId) === String(userId))
         .sort((a, b) => new Date(b.takenAt) - new Date(a.takenAt));
@@ -321,14 +323,15 @@ export const getMyAssessmentResults = async (req, res) => {
 export const getGlobalLeaderboard = async (req, res) => {
   try {
     let allResults = [];
-    if (isDbConnected()) {
+    const useSeedData = !isDbConnected() || isDemoUserId(req.user?._id);
+    if (!useSeedData) {
       try {
         allResults = await AssessmentResult.find().lean();
       } catch {
         // Fallback
       }
     }
-    if (allResults.length === 0) {
+    if (useSeedData) {
       allResults = mockAssessmentResults;
     }
 

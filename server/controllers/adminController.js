@@ -5,6 +5,7 @@ import Assessment from '../models/Assessment.js';
 import AssessmentResult from '../models/AssessmentResult.js';
 import { isDbConnected } from '../config/db.js';
 import {
+  isDemoUserId,
   mockUsers,
   mockJobs,
   mockApplications,
@@ -16,13 +17,14 @@ import {
 // @route   GET /api/admin/overview
 export const getAdminOverview = async (req, res) => {
   try {
+    const useSeedData = !isDbConnected() || isDemoUserId(req.user._id);
     let users = [];
     let jobs = [];
     let applications = [];
     let assessments = [];
     let resultsCount = 0;
 
-    if (isDbConnected()) {
+    if (!useSeedData) {
       const [dbUsers, dbJobs, dbApps, dbAssess, dbResCount] = await Promise.all([
         User.find().select('-password -resetPasswordToken -resetPasswordExpires').sort({ createdAt: -1 }).lean(),
         Job.find().sort({ createdAt: -1 }).lean(),
@@ -44,7 +46,7 @@ export const getAdminOverview = async (req, res) => {
       }
     }
 
-    if (users.length === 0) {
+    if (useSeedData) {
       users = mockUsers.map(({ password, resetPasswordToken, resetPasswordExpires, ...rest }) => rest);
       jobs = mockJobs;
       applications = mockApplications.map((a) => {
